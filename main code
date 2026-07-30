@@ -1,0 +1,50 @@
+#include "HX711.h"
+
+
+const int LOADCELL_DOUT_PIN = 3;
+const int LOADCELL_SCK_PIN = 2;
+const int ALARM_LED_PIN = 8;
+
+
+const float LOW_GAS_THRESHOLD = 220.0;
+
+HX711 scale;
+
+void setup() {
+  Serial.begin(9600);
+  
+  pinMode(ALARM_LED_PIN, OUTPUT);
+  digitalWrite(ALARM_LED_PIN, LOW);
+  
+  Serial.println("System Booting...");
+  
+  // Initialize the HX711
+  scale.begin(LOADCELL_DOUT_PIN, LOADCELL_SCK_PIN);
+  scale.set_scale(2000.f); 
+  
+  delay(1000);
+  scale.tare(); // Sets the starting position to 0 grams
+  Serial.println("Scale Tared. Ready!");
+}
+
+void loop() {
+  if (scale.is_ready()) {
+    float current_weight = scale.get_units(3);
+    
+    Serial.print("Weight: ");
+    Serial.print(current_weight);
+    Serial.println(" g");
+
+    if (current_weight < LOW_GAS_THRESHOLD) {
+      digitalWrite(ALARM_LED_PIN, HIGH); 
+      Serial.println("*** ALARM: LOW GAS! ***");
+    } else {
+      digitalWrite(ALARM_LED_PIN, LOW);
+    }
+    
+  } else {
+    Serial.println("Waiting for HX711...");
+  }
+  
+  delay(500);
+}
